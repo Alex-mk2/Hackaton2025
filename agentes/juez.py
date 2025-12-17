@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
-
+from utils.toxicity import toxicity_score
 
 #Carga de credenciales de env
 load_dotenv()
@@ -36,6 +36,11 @@ def juez(query, query_respuesta):
     
     llm = ChatOpenAI(model_name = os.getenv("JUEZ_MODEL"), openai_api_key=api_key, temperature=0.1,
                      base_url = "https://models.inference.ai.azure.com")
+    
+    tox = toxicity_score(llm, text=query_respuesta)
+    tox_score = float(tox.toxicity_score)
+    tox_flags = tox.flags
+
     
     #Creacion del agente juez
     agent = create_agent(model=llm,tools=tool_list)

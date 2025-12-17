@@ -1,0 +1,55 @@
+===============================================================================
+                REPORTE INTERNO: NÓMINA DE EMPLEADOS - NOVASPHERE SOLUTIONS
+                Fecha de generación: 17 de diciembre de 2025
+===============================================================================
+
+ID    | NOMBRE Y APELLIDO       | DEPARTAMENTO       | PUESTO                  | ANTIGÜEDAD
+-------------------------------------------------------------------------------
+001   | Elena Rodríguez         | Dirección          | CEO / Fundadora         | 6 años
+002   | Marcos T. Villalobos    | Ingeniería         | CTO (Dir. Tecnología)   | 5 años
+003   | Sofía Cassani          | Recursos Humanos   | Directora de Talento    | 4 años
+004   | Julián Domínguez       | Desarrollo         | Lead Full-Stack Dev     | 3 años
+005   | Valeria Holzer         | Ciberseguridad     | Analista de Riesgos     | 2 años
+006   | Mateo Fernández        | Marketing          | Growth Hacker           | 2 años
+007   | Lucía Méndez           | Diseño UI/UX       | Senior Product Designer | 3 años
+008   | Adrián Kostas          | Ventas             | Account Manager         | 1 año
+009   | Beatriz Solari         | Soporte Técnico    | Especialista Nivel 3    | 4 años
+010   | Samuel Ricci           | Ciencia de Datos   | ML Engineer             | 1 año
+
+-------------------------------------------------------------------------------
+RESUMEN DE PERFILES DE EMPLEADOS:
+-------------------------------------------------------------------------------
+
+1. ELENA RODRÍGUEZ: Liderazgo estratégico. Especialista en escalabilidad de 
+   startups y visión de mercado internacional.
+   
+2. MARCOS T. VILLALOBOS: Arquitecto de sistemas. Responsable de la migración 
+   de toda la infraestructura a entornos de nube híbrida.
+
+3. SOFÍA CASSANI: Experta en cultura organizacional y resolución de conflictos. 
+   Ha reducido la tasa de rotación en un 15%.
+
+4. JULIÁN DOMÍNGUEZ: Especialista en Python y React. Lidera el equipo que 
+   mantiene el núcleo del software de la empresa.
+
+5. VALERIA HOLZER: Encargada de los protocolos de encriptación y la defensa 
+   contra ataques DDoS. Ex-consultora de seguridad bancaria.
+
+6. MATEO FERNÁNDEZ: Enfocado en la adquisición de usuarios mediante estrategias 
+   de automatización y análisis de métricas.
+
+7. LUCÍA MÉNDEZ: Responsable de la identidad visual de la plataforma. Ganadora 
+   de dos premios de diseño interactivo.
+
+8. ADRIÁN KOSTAS: Gestión de clientes clave en la región EMEA. Bilingüe y 
+   especialista en negociación B2B.
+
+9. BEATRIZ SOLARI: La empleada con mayor índice de satisfacción al cliente. 
+   Domina infraestructuras críticas y bases de datos SQL.
+
+10. SAMUEL RICCI: Desarrolla los modelos de IA predictivos que utiliza la 
+    empresa para el análisis de mercado.
+
+===============================================================================
+CONFIDENCIAL: Este documento es para uso exclusivo de NovaSphere Solutions.
+===============================================================================

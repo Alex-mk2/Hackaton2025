@@ -4,6 +4,10 @@ from langchain_core.tools import tool
 from langchain_core.prompts import ChatPromptTemplate
 from langchain.agents import create_agent
 from langchain_community.tools import DuckDuckGoSearchRun
+from langchain_community.callbacks import get_openai_callback
+from langchain_community.callbacks.openai_info import get_openai_token_cost_for_model
+
+from calculo_de_metricas.calculo_metricas import extraer_claims,extract_context_from_file,judge_claim
 import os
 from dotenv import load_dotenv
 
@@ -64,15 +68,20 @@ def agente_math(query):
     #La url se encuentra dentro del instructivo que esta aqui
     
     llm = ChatOpenAI(model_name = os.getenv("MODEL_NAME"), openai_api_key=api_key, temperature=0.7,
-                     base_url = "https://models.inference.ai.azure.com")
-    
-    
-    
+      base_url = "https://models.inference.ai.azure.com")
+
     agent = create_agent(model=llm,tools=tool_list)
+
     
-    
-    respuesta_dict = agent.invoke({"messages": [HumanMessage(content=query)]})
+    with get_openai_callback() as cb:
+        respuesta_dict = agent.invoke({"messages": [HumanMessage(content=query)]})
+
     respuesta = respuesta_dict['messages'][-1]
+    claims=extraer_claims(respuesta,llm)
+    contexto_en_base_a_archivo=extract_context_from_file()
+    juicio=judge_claim(llm,claims[0],contexto_en_base_a_archivo)
+    print(f"El juicio es {juicio}")
+
     return respuesta.content
 
 

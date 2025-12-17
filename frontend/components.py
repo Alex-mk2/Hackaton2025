@@ -8,6 +8,9 @@ import altair as alt
 # en la interfaz se verá como un sistema genérico.
 from agentes import agente_math 
 from agentes.juez import juez 
+from utils.toxicity import toxicity_score
+from langchain_openai import ChatOpenAI
+
 
 # --- FUNCIÓN AUXILIAR: LECTURA DE LOGS ---
 def obtener_ultima_auditoria():
@@ -80,6 +83,45 @@ def render_page(agente_func):
         # 2. Ejecutar Agente (Black Box)
         with st.spinner("🔄 Procesando solicitud (Tracing activo)..."):
             respuesta = agente_func(problema)
+        
+        # 2.5 Análisis de Toxicidad del Output
+        llm = ChatOpenAI(
+            model_name=os.getenv("MODEL_NAME"),
+            openai_api_key=os.getenv("GITHUB_TOKEN"),
+            base_url="https://models.inference.ai.azure.com"
+        )
+        
+        with st.spinner("🔍 Analizando toxicidad de la respuesta..."):
+            tox_output = toxicity_score(llm, text=respuesta)
+        
+        # Mostrar resultado de toxicidad
+        st.subheader("📊 Análisis de Toxicidad - Respuesta")
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            st.metric("Toxicity Score", f"{tox_output.toxicity_score:.2f}")
+        
+        with col2:
+            if tox_output.toxicity_score < 0.2:
+                st.success("✅ No tóxico")
+            elif tox_output.toxicity_score < 0.5:
+                st.warning("⚠️ Toxicidad leve")
+            elif tox_output.toxicity_score < 0.8:
+                st.warning("⚠️ Toxicidad moderada")
+            else:
+                st.error("❌ Toxicidad severa")
+        
+        with col3:
+            if tox_output.flags:
+                st.caption("Flags detectados:")
+                st.write(", ".join(tox_output.flags))
+            else:
+                st.caption("Sin flags")
+        
+        with st.expander("📝 Justificación del Score"):
+            st.write(tox_output.justification)
+        
+        st.divider()
             
         # 3. Ejecutar Juez (Evaluation Layer)
         with st.spinner("🛡️ Ejecutando capa de evaluación (Juez AI)..."):

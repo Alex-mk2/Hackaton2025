@@ -4,8 +4,6 @@ import os
 import time
 import pandas as pd
 import altair as alt
-# Mantenemos las importaciones, aunque el nombre del archivo sea 'agente_math',
-# en la interfaz se verá como un sistema genérico.
 from agentes import agente_math 
 from agentes.juez import juez 
 from utils.toxicity import toxicity_score
@@ -32,7 +30,7 @@ def obtener_ultima_auditoria():
 # --- CONFIGURACIÓN DE PÁGINA ---
 def page():
     st.set_page_config(
-        page_title="Sistema de Observabilidad AI",
+        page_title="CheckAI", # <--- CAMBIO 1: Nombre del proyecto actualizado
         page_icon="👁️",
         layout="wide",
         initial_sidebar_state="expanded",
@@ -40,8 +38,21 @@ def page():
 
 # --- RENDER PRINCIPAL ---
 def render_page(agente_func): 
-    st.title("👁️ Sistema de Observabilidad LLM")
-    st.markdown("### Monitor de Trazabilidad, Costos y Auditoría en Tiempo Real")
+
+    ruta_imagen = "frontend/images/ChatGPT Image 17 dic 2025, 15_25_50.png" 
+    
+    col_izq, col_centro, col_derecha = st.columns([1, 4, 1])
+    
+    with col_izq:
+        # Verificamos si existe para evitar errores, si no, mostramos un emoji
+        if os.path.exists(ruta_imagen):
+            st.image(ruta_imagen, width=700) 
+        else:
+            st.warning(f"No se encontró: {ruta_imagen}")
+
+    with col_centro:
+        st.markdown("<h1 style='text-align: center;'>CheckAI</h1>", unsafe_allow_html=True)
+        st.markdown("<h3 style='text-align: center;'>Sistema de Observabilidad LLM</h3>", unsafe_allow_html=True)
 
     # Inicialización de Estado
     if "historial" not in st.session_state:

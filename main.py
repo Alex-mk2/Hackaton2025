@@ -1,6 +1,6 @@
 #Cuerpo principal de la funcion y donde se realiza el llamado a los agentes
 from agentes import agente_math
-from frontend import page, render_page, render_historial
+from frontend import page, render_page, render_dashboard, render_historial
 
 
 

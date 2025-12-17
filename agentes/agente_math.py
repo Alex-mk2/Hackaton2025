@@ -7,7 +7,7 @@ from langchain_community.tools import DuckDuckGoSearchRun
 from langchain_community.callbacks import get_openai_callback
 from langchain_community.callbacks.openai_info import get_openai_token_cost_for_model
 
-from calculo_de_metricas.calculo_metricas import extraer_claims,extract_context_from_file,judge_claim
+from calculo_de_metricas.calculo_metricas import extraer_claims,extract_context_from_file,judge_claim,compute_groundedness_metrics
 import os
 from dotenv import load_dotenv
 
@@ -78,9 +78,9 @@ def agente_math(query):
 
     respuesta = respuesta_dict['messages'][-1]
     claims=extraer_claims(respuesta,llm)
-    contexto_en_base_a_archivo=extract_context_from_file()
-    juicio=judge_claim(llm,claims[0],contexto_en_base_a_archivo)
-    print(f"El juicio es {juicio}")
+    resultado=extract_context_from_file(claims)
+    resultado_final=compute_groundedness_metrics(resultado)
+    print(resultado_final)
 
     return respuesta.content
 

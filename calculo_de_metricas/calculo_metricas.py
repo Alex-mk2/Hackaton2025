@@ -29,7 +29,7 @@ def extraer_claims(response,llm:ChatOpenAI):
     Extract all factual, verifiable claims from the answer below.
     Split compound sentences into atomic claims.
     Ignore opinions and vague language.
-    Return a list, separated by commas.
+    Return a list, each claim in one line.
 
     Answer:
     {response}
@@ -144,49 +144,3 @@ def compute_groundedness_metrics(results):
         "hallucination_score": hallucination_score
     }
 
-
-def calcular_groundness():
-    data = {
-    "question": [
-        "Who is the CEO of NovaSphere Solutions?"
-    ],
-    "answer": [
-        "Elena Rodríguez is the CEO and founder of NovaSphere Solutions."
-    ],
-    "contexts": [[
-        "Elena Rodríguez | Dirección | CEO / Fundadora | 6 años"
-    ]]
-}
-
-    dataset = Dataset.from_dict(data)
-
-    result = evaluate(
-        dataset,
-        metrics=[faithfulness]
-    )
-
-    print(result)
-
-
-
-claims = [
-    # --- SOPORTADOS ---
-    "Elena Rodríguez is the CEO and founder of NovaSphere Solutions",
-    "Marcos T. Villalobos works as CTO in the Engineering department",
-    "Lucía Méndez works in the UI/UX Design department",
-    "Samuel Ricci develops predictive AI models for market analysis",
-    "The internal employee report was generated on December 17, 2025",
-
-    # --- FALSOS ---
-    "NovaSphere Solutions has an employee working as Chief Financial Officer",
-    "Adrián Kostas works in the Engineering department",
-    "Valeria Holzer is responsible for marketing automation",
-    "The company has more than 20 employees listed in the report",
-
-    # --- INDECIDABLE ---
-    "NovaSphere Solutions operates offices in North America"
-]
-
-results=extract_context_from_file(claims)
-resultado_final=compute_groundedness_metrics(results)
-print(resultado_final)

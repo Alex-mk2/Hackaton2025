@@ -23,10 +23,7 @@ load_dotenv()
 tool_list = [buscar_informacion, guardar_pasos_csv, obtener_flujo]
 
 
-
-
-
-
+#Agente principal conectado a un juez
 def agente_math(query):
     api_key = os.getenv("GITHUB_TOKEN")
     if not api_key:
@@ -37,7 +34,7 @@ def agente_math(query):
                      base_url = "https://models.inference.ai.azure.com")
     
 
-    #Obtener tokens y costo estimado para auditoria
+    #Obtener tokens y costo estimado para auditoria del modelo
     with get_openai_callback() as cb:
         agent = create_agent(model=llm,tools=tool_list)
         resultado_dict = agent.invoke({"messages": [HumanMessage(content=query)]})
@@ -47,11 +44,11 @@ def agente_math(query):
     
     messages = resultado_dict['messages']
     respuesta_final = messages[-1].content
-
     pasos_intermedios = detectar_pasos_intermedios(messages)
     procesar_trazabilidad(messages)
     modelo, herramientas, pasos_intermedios = procesar_trazabilidad(messages)
     
+
     registrar_auditoria(prompt=query, modelo=modelo, herramientas=herramientas, pasos_intermedios=pasos_intermedios, respuesta_final=respuesta_final, tokens_utilizados=tokens_utilizados, costo_estimado_usd=costo_estimado_usd)
     return respuesta_final
 

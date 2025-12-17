@@ -1,47 +1,258 @@
 import streamlit as st
-from agentes import agente_math
-from agentes import juez
+import json
+import os
+import time
+import pandas as pd
+import altair as alt
+# Mantenemos las importaciones, aunque el nombre del archivo sea 'agente_math',
+# en la interfaz se verá como un sistema genérico.
+from agentes import agente_math 
+from agentes.juez import juez 
 
+# --- FUNCIÓN AUXILIAR: LECTURA DE LOGS ---
+def obtener_ultima_auditoria():
+    """Lee la última línea del archivo de auditoría para mostrar métricas técnicas."""
+    ruta_log = "data/auditoria_eventos.txt" 
+    if not os.path.exists(ruta_log):
+        return None
+    
+    try:
+        with open(ruta_log, "r", encoding="utf-8") as f:
+            lineas = f.readlines()
+            if lineas:
+                # La última línea es el evento más reciente
+                return json.loads(lineas[-1])
+    except Exception:
+        return None
+    return None
 
-
-#Generar componentes de la pagina con streamlit (vere que tal funciona)
+# --- CONFIGURACIÓN DE PÁGINA ---
 def page():
     st.set_page_config(
-        page_title="Agente Matemático",
-        page_icon=":rocket:",
+        page_title="Sistema de Observabilidad AI",
+        page_icon="👁️",
         layout="wide",
         initial_sidebar_state="expanded",
-)
-    
-    
+    )
 
-#Ahora se debe generar el renderizado de la pagina
-def render_page(agente):
-    st.title("Agente Matemático")
-    st.write("Este agente puede resolver problemas matemáticos complejos y auditarlos.")
-    problema = st.text_area("Ingrese su problema matemático aquí: ", height=100)
-    if st.button("Resolver"):
-        if problema:
-            respuesta = agente_math(problema)
-            st.subheader("Respuesta del agente matemático:")
-            st.write(respuesta)
-            st.divider()
-            
-            st.subheader("Evaluación del Juez:")
-            veredicto = juez(problema, respuesta)
-            st.info(veredicto)
-            
-        else:
-            st.warning("Por favor, ingrese un problema matemático.")
-    
-    
-#Ahora para hacer envio del mensaje
-def message_sender(rol, contenido):
-    if rol == "user":
-        st.write(f"Usuario: {contenido}")
-    
-    elif rol == "agent":
-        st.write(f"Agente: {contenido}")
-    else:
-        st.write(f"{rol.capitalize()}: {contenido}")
+# --- RENDER PRINCIPAL ---
+def render_page(agente_func): 
+    st.title("👁️ Sistema de Observabilidad LLM")
+    st.markdown("### Monitor de Trazabilidad, Costos y Auditoría en Tiempo Real")
+
+    # Inicialización de Estado
+    if "historial" not in st.session_state:
+        st.session_state.historial = []
+    if "ultima_data" not in st.session_state:
+        st.session_state.ultima_data = None
+
+    # Layout Principal
+    col_input, col_stats = st.columns([2, 1])
+
+    with col_input:
+        st.subheader("🎯 Consola de Ejecución")
+        problema = st.text_area(
+            "Prompt / Input del Usuario",
+            height=150,
+            placeholder="Ingrese la instrucción para el Agente AI... \nEj: 'Analiza la tendencia de mercado de X', 'Genera un resumen de...', 'Busca información sobre Y'",
+            help="El sistema registrará la cadena de pensamiento (Chain of Thought), herramientas usadas y latencia."
+        )
         
+        btn_resolver = st.button("🚀 Ejecutar Trace & Audit", type="primary", use_container_width=True)
+
+    with col_stats:
+        st.subheader("⚙️ Métricas de Rendimiento")
+        # Placeholders para métricas vacías
+        metric_time = st.empty()
+        metric_tokens = st.empty()
+        metric_cost = st.empty()
+        
+        # Valores por defecto con estilo de dashboard
+        metric_time.metric("Latencia (Tiempo)", "-- s")
+        metric_tokens.metric("Consumo Tokens", "--")
+        metric_cost.metric("Costo Operativo", "$ --")
+
+    # --- LÓGICA DE EJECUCIÓN ---
+    if btn_resolver and problema.strip():
+        # 1. Medir Tiempo (Latencia)
+        start_time = time.time()
+        
+        # 2. Ejecutar Agente (Black Box)
+        with st.spinner("🔄 Procesando solicitud (Tracing activo)..."):
+            respuesta = agente_func(problema)
+            
+        # 3. Ejecutar Juez (Evaluation Layer)
+        with st.spinner("🛡️ Ejecutando capa de evaluación (Juez AI)..."):
+            try:
+                veredicto = juez(problema, respuesta)
+            except Exception as e:
+                veredicto = f"Error en la capa de evaluación: {str(e)}"
+
+        end_time = time.time()
+        duracion = round(end_time - start_time, 2)
+
+        # 4. Obtener Datos Técnicos del Log (Observability Layer)
+        datos_tecnicos = obtener_ultima_auditoria()
+        
+        # Si por alguna razón no leyó el log, creamos un dict vacío seguro
+        if not datos_tecnicos:
+            datos_tecnicos = {"tokens_utilizados": 0, "costo_estimado_usd": 0, "herramientas": "Desconocido", "pasos_intermedios": "No registrado"}
+
+        # 5. Guardar en Session State
+        paquete_resultados = {
+            "problema": problema,
+            "respuesta": respuesta,
+            "veredicto": veredicto,
+            "duracion": duracion,
+            "logs": datos_tecnicos
+        }
+        
+        st.session_state.ultima_data = paquete_resultados
+        st.session_state.historial.append(paquete_resultados)
+
+        # 6. Actualizar Métricas Visuales
+        metric_time.metric("Latencia (Tiempo)", f"{duracion} s")
+        metric_tokens.metric("Consumo Tokens", datos_tecnicos.get('tokens_utilizados', 'N/A'))
+        costo = datos_tecnicos.get('costo_estimado_usd', 0)
+        metric_cost.metric("Costo Operativo", f"${costo:.5f}")
+
+    elif btn_resolver:
+        st.warning("⚠️ El prompt de entrada no puede estar vacío.")
+
+    st.divider()
+
+    # --- VISUALIZACIÓN DE RESULTADOS (TABS) ---
+    if st.session_state.ultima_data:
+        data = st.session_state.ultima_data
+        
+        # Nombres más técnicos para las pestañas
+        tabs = st.tabs(["📊 Dashboard Acumulado", "📤 Output Generado", "🛡️ Reporte de Calidad", "🔬 traza (Trace)", "🗂️ Historial de Eventos"])
+
+        with tabs[0]:
+            render_dashboard(st.session_state.historial)
+
+        with tabs[1]:
+            st.success("Respuesta del Modelo")
+            st.markdown(data["respuesta"])
+
+        with tabs[2]:
+            st.info("Evaluación Heurística (Juez)")
+            st.markdown(data["veredicto"])
+
+        with tabs[3]:
+            st.warning("Deep Dive: Trazabilidad Técnica")
+            
+            # Mostramos las herramientas usadas de forma destacada
+            tools_used = data["logs"].get("herramientas", "Ninguna")
+            st.markdown(f"**🧰 Stack de Herramientas:** `{tools_used}`")
+            
+            # Expander para los pasos intermedios (Log completo)
+            with st.expander("🔍 Inspeccionar Pasos Intermedios (Chain of Thought)", expanded=True):
+                st.code(data["logs"].get("pasos_intermedios", "Sin traza"), language="text")
+            
+            # Expander para el JSON crudo
+            with st.expander("📄 Raw Log (JSON)"):
+                st.json(data["logs"])
+
+        with tabs[4]:
+            render_historial()
+            
+    else:
+        st.info("👈 Inicie una transacción en el panel izquierdo para comenzar la recolección de métricas.")
+
+# --- RENDER DEL HISTORIAL ---
+def render_historial():
+    if not st.session_state.historial:
+        st.write("No hay eventos registrados.")
+        return
+
+    for i, item in enumerate(reversed(st.session_state.historial)):
+        # Mostramos un resumen técnico en el historial
+        label = f"Evento #{len(st.session_state.historial)-i} | Latencia: {item['duracion']}s"
+        
+        with st.expander(f"{label} - Input: {item['problema'][:40]}..."):
+            col_a, col_b = st.columns(2)
+            with col_a:
+                st.caption("Output")
+                st.write(item["respuesta"])
+            with col_b:
+                st.caption("Evaluación")
+                st.write(item["veredicto"])
+
+
+def render_dashboard(historial):
+    if not historial:
+        st.info("No hay datos suficientes para graficar aún.")
+        return
+
+    # Construir DataFrame seguro para gráficas
+    rows = []
+    for idx, item in enumerate(historial, start=1):
+        logs = item.get("logs", {}) or {}
+        rows.append(
+            {
+                "evento": idx,
+                "prompt": item.get("problema", ""),
+                "latencia_s": item.get("duracion", 0),
+                "tokens": logs.get("tokens_utilizados", 0),
+                "costo_usd": logs.get("costo_estimado_usd", 0),
+            }
+        )
+
+    df = pd.DataFrame(rows)
+    if df.empty:
+        st.info("No hay datos suficientes para graficar aún.")
+        return
+
+    # Métricas agregadas
+    total_eventos = len(df)
+    total_tokens = int(df["tokens"].sum())
+    total_costo = float(df["costo_usd"].sum())
+    latencia_prom = float(df["latencia_s"].mean()) if not df["latencia_s"].empty else 0
+
+    col_a, col_b, col_c = st.columns(3)
+    col_a.metric("Eventos", total_eventos)
+    col_b.metric("Tokens totales", f"{total_tokens}")
+    col_c.metric("Costo acumulado", f"${total_costo:.4f}")
+    st.metric("Latencia promedio", f"{latencia_prom:.2f} s")
+
+    st.divider()
+
+    # Gráfico de barras: tokens por evento
+    tokens_chart = (
+        alt.Chart(df)
+        .mark_bar()
+        .encode(
+            x=alt.X("evento:N", title="Evento"),
+            y=alt.Y("tokens:Q", title="Tokens"),
+            tooltip=["evento", "tokens", "latencia_s", "costo_usd"],
+        )
+        .properties(title="Tokens por evento")
+    )
+    st.altair_chart(tokens_chart, use_container_width=True)
+
+    # Gráfico de barras: costo por evento
+    costo_chart = (
+        alt.Chart(df)
+        .mark_bar(color="#3b82f6")
+        .encode(
+            x=alt.X("evento:N", title="Evento"),
+            y=alt.Y("costo_usd:Q", title="Costo USD"),
+            tooltip=["evento", "costo_usd", "tokens", "latencia_s"],
+        )
+        .properties(title="Costo por evento")
+    )
+    st.altair_chart(costo_chart, use_container_width=True)
+
+    # Gráfico de torta: participación de costo
+    pie_chart = (
+        alt.Chart(df)
+        .mark_arc()
+        .encode(
+            theta=alt.Theta(field="costo_usd", type="quantitative"),
+            color=alt.Color(field="evento", type="nominal", legend=alt.Legend(title="Evento")),
+            tooltip=["evento", "costo_usd"],
+        )
+        .properties(title="Participación de costo por evento")
+    )
+    st.altair_chart(pie_chart, use_container_width=True)

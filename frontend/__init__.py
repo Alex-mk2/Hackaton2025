@@ -1,1 +1,1 @@
-from .components import render_page, message_sender, page
+from .components import page, render_page, render_historial, render_dashboard

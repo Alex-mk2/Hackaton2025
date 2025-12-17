@@ -7,5 +7,5 @@ sentence-transformers
 scikit-learn
 numpy
 pandas
-
+python-dotenv
 

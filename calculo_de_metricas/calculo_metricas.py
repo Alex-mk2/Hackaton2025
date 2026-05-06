@@ -61,7 +61,6 @@ def extract_context_from_file(claims):
 
     contexts = retriever.invoke(claim)
     print(f"Los contextos son {contexts}")
-    #FASE DE DECISION
     llm = ChatOpenAI(model_name = "gpt-4o-mini", openai_api_key=api_key, temperature=0.7,
     base_url = "https://models.inference.ai.azure.com")
 

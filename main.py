@@ -7,8 +7,6 @@ from frontend import page, render_page, render_dashboard, render_historial
 
 #Menu principal, donde se lleva a cabo la ejecucion de programas 
 #Aqui se realizaría el llamado a agentes, modelos, frontend
-
-
 def main():
     page()
     render_page(agente_math)

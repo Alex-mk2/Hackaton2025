@@ -6,9 +6,10 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 import os
 import time
-from ragas.metrics import faithfulness
-from ragas import evaluate
-from datasets import Dataset
+
+# Documento contra el que se verifican las afirmaciones
+RUTA_DOCUMENTO = Path(__file__).resolve().parent.parent / "documentos_de_prueba" / "informe"
+
 def parse_numbered_list(text):
     claims = text.splitlines()
     return claims
@@ -38,10 +39,8 @@ def extraer_claims(response,llm:ChatOpenAI):
     print(out)
     return parse_numbered_list(out)
 
-def extract_context_from_file(claims):
-    api_key ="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" 
-    txt_path = "C:\\Users\\poked\\Documents\\CODIGOS\\HACKATON\\Hackaton2025\\documentos_de_prueba\\informe"
-    document_text = Path(txt_path).read_text(encoding="utf-8")
+def extract_context_from_file(claims, llm:ChatOpenAI):
+    document_text = RUTA_DOCUMENTO.read_text(encoding="utf-8")
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=300,
         chunk_overlap=50
@@ -57,13 +56,6 @@ def extract_context_from_file(claims):
         search_type="similarity",
         search_kwargs={"k": 3}
     )
-    claim = "GPT-4 was released in 2023"
-
-    contexts = retriever.invoke(claim)
-    print(f"Los contextos son {contexts}")
-    llm = ChatOpenAI(model_name = "gpt-4o-mini", openai_api_key=api_key, temperature=0.7,
-    base_url = "https://models.inference.ai.azure.com")
-
     results = []
     for claim in claims:
         contexts = retriever.invoke(claim)
@@ -125,11 +117,9 @@ def compute_groundedness_metrics(results):
     }
 
     for r in results:
-        verdict = r["verdict"].upper()
-        if verdict in counts:
-            counts[verdict] += 1
-        else:
-            raise ValueError(f"Unknown verdict: {verdict}")
+        verdict = r["verdict"].strip().strip(".").upper()
+        # una respuesta fuera de formato se cuenta como no decidible
+        counts[verdict if verdict in counts else "UNDECIDABLE"] += 1
 
     groundedness = counts["SUPPORTED"] / total if total > 0 else 0.0
     hallucination_score = counts["UNSUPPORTED"] / total if total > 0 else 0.0
@@ -143,3 +133,10 @@ def compute_groundedness_metrics(results):
         "hallucination_score": hallucination_score
     }
 
+
+def calcular_groundness(respuesta, llm:ChatOpenAI):
+    """Extrae las afirmaciones de la respuesta y las contrasta con el documento de prueba."""
+    claims = [c.strip() for c in extraer_claims(respuesta, llm) if c.strip()]
+    metricas = compute_groundedness_metrics(extract_context_from_file(claims, llm))
+    print(f"Métricas de groundedness: {metricas}")
+    return metricas

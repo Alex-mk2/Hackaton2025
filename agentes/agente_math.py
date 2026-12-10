@@ -16,7 +16,6 @@ from utils import registrar_auditoria
 from utils import obtener_flujo
 from utils import guardar_pasos_csv
 from utils import buscar_informacion
-from utils import detectar_pasos_intermedios
 
 
 #Carga de datos
@@ -48,8 +47,6 @@ def agente_math(query):
     
     messages = resultado_dict['messages']
     respuesta_final = messages[-1].content
-    pasos_intermedios = detectar_pasos_intermedios(messages)
-    procesar_trazabilidad(messages)
     modelo, herramientas, pasos_intermedios = procesar_trazabilidad(messages)
     
 

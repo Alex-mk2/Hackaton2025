@@ -15,6 +15,7 @@ def registrar_auditoria(prompt: str, modelo: str, herramientas: str, pasos_inter
         "timestamp": datetime.now().isoformat(),
         "prompt": prompt,
         "modelo": modelo,
+        "herramientas": herramientas,
         "pasos_intermedios": pasos_intermedios,
         "respuesta_final": respuesta_final,
         "tokens_utilizados": tokens_utilizados, 
@@ -28,16 +29,13 @@ def registrar_auditoria(prompt: str, modelo: str, herramientas: str, pasos_inter
 
 def procesar_trazabilidad(messages) -> str:
     """Procesa los mensajes para extraer la trazabilidad de las herramientas usadas."""
-    logs = []
     tools_usadas = set()
     for message in messages:
-        if isinstance(message, SystemMessage) and 'tool_calls' in message.additional_kwargs:
-            tool_calls = message.additional_kwargs['tool_calls']
-            for call in tool_calls:
-                tools_usadas.add(call['tool_name'])
-                logs.append(f"Herramienta usada: {call['tool_name']}, Argumentos: {call['tool_input']}, Resultado: {call['tool_output']}")
+        if isinstance(message, AIMessage):
+            for call in message.tool_calls:
+                tools_usadas.add(call["name"])
     
-    pasos_intermedios = "\n".join(logs)
+    pasos_intermedios = detectar_pasos_intermedios(messages)
     herramientas = ", ".join(tools_usadas)
     modelo = os.getenv("MODEL_NAME")
     return modelo, herramientas, pasos_intermedios    

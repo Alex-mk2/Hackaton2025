@@ -1,40 +1,76 @@
-# 🏆 InsightGuard: Orquestador de Agentes RAG para Observabilidad Escalable
+# 🏆 InsightGuard: observabilidad para agentes de IA
 
-Este proyecto fue desarrollado en el marco de la **Hackathon Equifax 2025**, obteniendo el **1er Lugar**. La solución consiste en una plataforma de observabilidad inteligente que utiliza arquitecturas de Generación Aumentada por Recuperación (RAG) para procesar y analizar grandes volúmenes de datos mediante agentes de IA.
+**1er lugar en la Hackathon Equifax 2025.**
 
-## 🚀 El Equipo (Los 5 Fantásticos)
-El éxito de este proyecto fue el resultado de una colaboración interdisciplinaria de ingenieros de la **USACH**:
-* **Alex Mellado** 
-* **Sebastian Aliaga** 
-* **Javiera Vergara** 
-* **David Martínez** 
-* **Javier Salas** 
+InsightGuard registra y evalúa cada respuesta de un agente de IA: qué herramientas usó, cuántos tokens consumió, cuánto costó y qué tan confiable es lo que respondió. En la interfaz aparece con el nombre **CheckAI**.
 
-## 🎯 El Desafío
-El objetivo fue construir una herramienta capaz de transformar datos complejos y masivos (logs, métricas y bases de datos) en *insights* accionables en tiempo real, permitiendo a los equipos de TI realizar consultas en lenguaje natural sobre infraestructuras críticas.
+Es un prototipo construido durante una hackathon (diciembre de 2025), con ajustes posteriores para dejarlo ordenado.
 
-## 🛠️ Stack Tecnológico
-* **Lenguaje:** Python 3.11+
-* **Orquestación de IA:** LangChain & OpenAI GPT-4o
-* **Frontend:** Streamlit (Prototipado rápido y funcional)
-* **Evaluación de Métricas:** Ragas (Framework de validación científica)
-* **Procesamiento de Datos:** Pandas, NumPy & Vector Databases (FAISS/Chroma)
+## Qué hace
 
-## 🏗️ Arquitectura del Sistema
-La solución implementa una tubería (pipeline) de **RAG Avanzado**:
-1.  **Ingesta:** Procesamiento de datos crudos y generación de embeddings.
-2.  **Recuperación (Retrieval):** Búsqueda semántica en bases de datos vectoriales.
-3.  **Agentes:** Orquestación de lógica mediante LangChain para determinar si la respuesta requiere herramientas externas o análisis matemático profundo.
-4.  **Evaluación:** Uso de **Ragas** para medir la fidelidad (*Faithfulness*) y relevancia de las respuestas generadas, garantizando una arquitectura libre de alucinaciones.
+| Capa | Descripción |
+|---|---|
+| **Agente** | Agente de LangChain con herramientas, entre ellas búsqueda web con DuckDuckGo |
+| **Auditoría** | Guarda en `data/auditoria_eventos.txt` el prompt, modelo, herramientas, pasos intermedios, respuesta, tokens y costo estimado |
+| **Juez (LLM-as-a-judge)** | Un segundo modelo califica la respuesta de 0 a 10 y justifica la nota |
+| **Toxicidad** | Puntaje de 0 a 1 con etiquetas, mediante salida estructurada (Pydantic) |
+| **Groundedness** | Divide la respuesta en afirmaciones, busca contexto con FAISS y clasifica cada una como `SUPPORTED`, `UNSUPPORTED` o `UNDECIDABLE` |
+| **Dashboard** | Latencia, tokens, costo e historial de consultas en Streamlit |
 
-## 📊 Evaluación y Métricas
-Para asegurar la fiabilidad técnica del sistema, implementamos un módulo de evaluación continua con **Ragas**, monitoreando:
-* **Faithfulness:** Precisión de la respuesta basada en los documentos recuperados.
-* **Answer Relevance:** Qué tan bien responde el agente a la duda real del usuario.
+```mermaid
+flowchart LR
+    U[Consulta] --> A[Agente + herramientas]
+    A --> L[Registro de auditoría]
+    A --> G[Groundedness con FAISS]
+    A --> T[Toxicidad]
+    A --> J[Juez]
+    L --> D[Dashboard Streamlit]
+    T --> D
+    J --> D
+```
 
-## ⚙️ Instalación y Configuración
+### Alcance actual
 
-1. **Clonar el repositorio:**
-   ```bash
-   git clone https://github.com/Alex-mk2/Hackaton2025.git
-   
+- La verificación de groundedness contrasta contra un documento de prueba (`documentos_de_prueba/informe`) y muestra el resultado en la consola, todavía no en el dashboard.
+- No incluye pruebas automatizadas.
+
+## Stack
+
+Python 3.11+ · LangChain · GitHub Models (API compatible con OpenAI) · FAISS · HuggingFace Embeddings (`all-MiniLM-L6-v2`) · Pydantic · Streamlit
+
+## Instalación
+
+```bash
+git clone https://github.com/Alex-mk2/Hackaton2025.git
+cd Hackaton2025
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env_example .env
+```
+
+Completa el archivo `.env`:
+
+| Variable | Valor |
+|---|---|
+| `GITHUB_TOKEN` | Tu token de GitHub con acceso a GitHub Models |
+| `MODEL_NAME` | Modelo del agente, por ejemplo `gpt-4o-mini` |
+| `JUEZ_MODEL` | Modelo del juez, por ejemplo `gpt-4o-mini` |
+
+Ejecuta desde la raíz del proyecto:
+
+```bash
+streamlit run main.py
+```
+
+El endpoint del modelo (`base_url`) es el que usamos en la hackathon; si deja de responder, hay que actualizarlo.
+
+## Equipo: los 5 fantásticos
+
+Ingeniería, Universidad de Santiago de Chile (USACH):
+
+- **Alex Mellado** (arquitectura técnica)
+- **Sebastian Aliaga**
+- **Javiera Vergara**
+- **David Martínez**
+- **Javier Salas**
